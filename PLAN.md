@@ -128,11 +128,12 @@ supabase/migrations/         # SQL 스키마
 - [x] 카테고리당 12개 제한 (서버 + DB 트리거 `0002_item_limit.sql`)
 - [ ] `0002_item_limit.sql` SQL Editor에서 적용 *(사용자 작업)*
 
-### Phase 4. 공개 프로필 `/@username`
+### Phase 4. 공개 프로필 `/@username` ✅
 - [x] 서버 렌더링으로 카테고리별 그리드 (빈 카테고리는 숨김)
 - [x] 링크 복사 버튼, `/me` ↔ 공개 페이지 이동 (본인일 때만 "편집하기")
 - [x] 없는 username → "없는 페이지예요" 화면
-- [ ] `generateMetadata` + OG 이미지 (대표 이미지 몇 장 + "@minji의 취향")
+- [x] `generateMetadata` + OG 이미지 (대표 이미지 4장 + "OOO의 취향", 한글 폰트 서브셋)
+- 참고: OG 이미지는 webp를 못 그려서 해당 칸은 제목으로 대체됨 → TMDB(jpg) 도입 시 해소
 
 ### Phase 5. 검색 자동완성
 - [ ] `/api/search/movie|book|music` 프록시

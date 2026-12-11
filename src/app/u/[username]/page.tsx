@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
   const name = profile.display_name ?? profile.username;
   return {
     title: `${name}의 취향`,
-    description: profile.bio ?? `${name}이(가) 좋아하는 영화, 책, 음악`,
+    description: profile.bio ?? `${name}의 영화, 책, 음악 취향`,
   };
 }
 
