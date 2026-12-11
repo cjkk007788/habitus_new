@@ -56,7 +56,7 @@ async function MeContent() {
       <p className="-mt-8 text-xs text-muted">추가·수정·삭제한 내용은 바로 저장돼요.</p>
 
       {CATEGORIES.map(({ id }) => (
-        <CategorySection key={id} category={id} items={items.filter((i) => i.category === id)} />
+        <CategorySection key={id} userId={profile.id} category={id} items={items.filter((i) => i.category === id)} />
       ))}
     </div>
   );

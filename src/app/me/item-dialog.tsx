@@ -3,17 +3,22 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ItemCover } from "@/components/item-cover";
 import { getCategory } from "@/lib/categories";
+import { ITEM_IMAGES_BUCKET, storagePathFromUrl } from "@/lib/storage";
+import { createClient } from "@/lib/supabase/client";
 import type { Item, ItemCategory } from "@/types/database";
 import { saveItem, type ItemFormState } from "./actions";
+import { ImagePicker } from "./image-picker";
 
 const inputClass =
   "w-full rounded-xl border border-line bg-background px-4 py-2.5 outline-none focus:border-foreground";
 
 export function ItemDialog({
+  userId,
   category,
   item,
   onClose,
 }: {
+  userId: string;
   category: ItemCategory;
   item: Item | null;
   onClose: () => void;
@@ -30,6 +35,18 @@ export function ItemDialog({
   const [imageUrl, setImageUrl] = useState(item?.image_url ?? "");
   const [comment, setComment] = useState(item?.comment ?? "");
 
+  // 이 창에서 새로 올린 파일들. 닫을 때 최종적으로 저장되지 않은 것은 지움
+  const uploadsRef = useRef<string[]>([]);
+
+  const handleClose = () => {
+    const keep = state.savedAt ? storagePathFromUrl(imageUrl) : null;
+    const orphans = uploadsRef.current.filter((path) => path !== keep);
+    if (orphans.length) {
+      createClient().storage.from(ITEM_IMAGES_BUCKET).remove(orphans).catch(console.error);
+    }
+    onClose();
+  };
+
   useEffect(() => {
     ref.current?.showModal();
   }, []);
@@ -41,7 +58,7 @@ export function ItemDialog({
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={handleClose}
       onClick={(e) => e.target === ref.current && ref.current.close()}
       className="m-auto w-[min(92vw,420px)] rounded-2xl bg-background p-0 text-foreground backdrop:bg-black/50"
     >
@@ -79,14 +96,11 @@ export function ItemDialog({
           </div>
         </div>
 
-        <input
-          name="imageUrl"
-          type="url"
-          inputMode="url"
+        <ImagePicker
+          userId={userId}
           value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-          placeholder="이미지 주소 (선택) — 이미지 우클릭 → 이미지 주소 복사"
-          className={inputClass}
+          onChange={setImageUrl}
+          onUploaded={(path) => uploadsRef.current.push(path)}
         />
 
         <div>

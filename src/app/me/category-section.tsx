@@ -6,7 +6,15 @@ import type { Item, ItemCategory } from "@/types/database";
 import { ItemCard } from "./item-card";
 import { ItemDialog } from "./item-dialog";
 
-export function CategorySection({ category, items }: { category: ItemCategory; items: Item[] }) {
+export function CategorySection({
+  userId,
+  category,
+  items,
+}: {
+  userId: string;
+  category: ItemCategory;
+  items: Item[];
+}) {
   const meta = getCategory(category);
   const [editing, setEditing] = useState<Item | "new" | null>(null);
   const isFull = items.length >= MAX_ITEMS_PER_CATEGORY;
@@ -50,6 +58,7 @@ export function CategorySection({ category, items }: { category: ItemCategory; i
       {editing && (
         <ItemDialog
           key={editing === "new" ? "new" : editing.id}
+          userId={userId}
           category={category}
           item={editing === "new" ? null : editing}
           onClose={() => setEditing(null)}

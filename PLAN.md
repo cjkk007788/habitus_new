@@ -135,10 +135,14 @@ supabase/migrations/         # SQL 스키마
 - [x] `generateMetadata` + OG 이미지 (대표 이미지 4장 + "OOO의 취향", 한글 폰트 서브셋)
 - 참고: OG 이미지는 webp를 못 그려서 해당 칸은 제목으로 대체됨 → TMDB(jpg) 도입 시 해소
 
-### Phase 5. 검색 자동완성
-- [ ] `/api/search/movie|book|music` 프록시
-- [ ] 검색 다이얼로그 → 선택하면 제목·부제·이미지 자동 채움
-- [ ] 결과 없을 때 직접 입력으로 전환
+### Phase 5. 이미지 넣기 (링크 + 직접 업로드)
+> 검색 API(TMDB 등)는 기획을 더 구체화한 뒤 진행. 당분간 외부 API 없이 운영.
+- [x] 이미지 주소 붙여넣기 (구글 이미지 링크 자동 변환)
+- [x] 사진 직접 올리기 → Supabase Storage `item-images/{user_id}/` (`0003_item_images_storage.sql`)
+- [x] 브라우저에서 JPEG·최대 1200px로 줄여서 업로드 (공유 카드에서도 보이도록)
+- [x] 이미지 교체·아이템 삭제·저장 안 하고 닫기 시 안 쓰는 파일 자동 정리
+- [ ] `0003_item_images_storage.sql` SQL Editor에서 적용 *(사용자 작업)*
+- 보류: 검색 자동완성 (TMDB / 책 / iTunes) — 기획 후 재개
 
 ### Phase 6. 마무리·배포
 - [ ] 모바일 반응형 점검

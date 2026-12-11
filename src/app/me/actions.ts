@@ -4,8 +4,19 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { CATEGORY_IDS, MAX_ITEMS_PER_CATEGORY } from "@/lib/categories";
 import { normalizeImageUrl } from "@/lib/image-url";
+import { ITEM_IMAGES_BUCKET, storagePathFromUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 import type { ItemCategory } from "@/types/database";
+
+type ServerClient = Awaited<ReturnType<typeof createClient>>;
+
+/** 우리 Storage에 올린 이미지면 파일도 삭제 (외부 링크는 무시) */
+async function removeStoredImage(supabase: ServerClient, url: string | null | undefined) {
+  const path = storagePathFromUrl(url);
+  if (!path) return;
+  const { error } = await supabase.storage.from(ITEM_IMAGES_BUCKET).remove([path]);
+  if (error) console.error("removeStoredImage", error);
+}
 
 async function requireUser() {
   const supabase = await createClient();
@@ -42,6 +53,13 @@ export async function saveItem(prev: ItemFormState, formData: FormData): Promise
   const fields = { title, subtitle, image_url: imageUrl, comment };
 
   if (id) {
+    const { data: before } = await supabase
+      .from("items")
+      .select("image_url")
+      .eq("id", id)
+      .eq("user_id", userId)
+      .maybeSingle();
+
     const { error } = await supabase
       .from("items")
       .update(fields)
@@ -50,6 +68,10 @@ export async function saveItem(prev: ItemFormState, formData: FormData): Promise
     if (error) {
       console.error("saveItem(update)", error);
       return fail("저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
+    // 이미지를 바꿨으면 이전에 올린 파일 정리
+    if (before?.image_url && before.image_url !== imageUrl) {
+      await removeStoredImage(supabase, before.image_url);
     }
   } else {
     const { data: existing } = await supabase
@@ -82,8 +104,15 @@ export async function saveItem(prev: ItemFormState, formData: FormData): Promise
 
 export async function deleteItem(id: string) {
   const { supabase, userId } = await requireUser();
-  const { error } = await supabase.from("items").delete().eq("id", id).eq("user_id", userId);
+  const { data: deleted, error } = await supabase
+    .from("items")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("image_url")
+    .maybeSingle();
   if (error) console.error("deleteItem", error);
+  await removeStoredImage(supabase, deleted?.image_url);
   refresh();
 }
 
